@@ -20,10 +20,28 @@ module rounded_slab(width_x, width_y, height, radius)
         }
 }
 
+module prism(l, w, h) 
+{
+    translate([-l/2, -w/2, 0])
+    polyhedron(// pt      0        1        2        3        4        5
+               points=[[0,0,0], [0,w,h], [l,w,h], [l,0,0], [0,w,0], [l,w,0]],
+               // top sloping face (A)
+               faces=[[0,1,2,3],
+               // vertical rectangular face (B)
+               [2,1,4,5],
+               // bottom face (C)
+               [0,3,5,4],
+               // rear triangular face (D)
+               [0,4,1],
+               // front triangular face (E)
+               [3,2,5]]
+    );
+}
+
 module load_cell_holder() 
 {    
-    //epsilon = 0.0003;    // prevent z-fighting
-    epsilon = 0.00001;
+    epsilon = 0.0003;    // prevent z-fighting
+    //epsilon = 0.00001;
     
     holder_width = 44;
     holder_height = 5;
@@ -36,6 +54,19 @@ module load_cell_holder()
     holder_radius = cell_radius + (holder_width - cell_width) / 2;
     travel_radius = cell_radius + (travel_width - cell_width) / 2;
     
+    module clamp() {
+        translate([0, cell_width / 2 + 0.5, holder_height - cell_height / 2])
+            cube([10, 0.9, cell_height + epsilon], center = true);
+        translate([0, cell_width / 2 + 0.52, holder_height + 0.82])
+            rotate([-20, 0, 0]) {
+                cube([10, 1.54, 2], center = true);
+                translate([0,-0.9,-1]) prism(10, 0.3, 2);
+            }
+        translate([0, +cell_width / 2 + 1, holder_height -2.1])
+            rotate([30, 0, 0])
+                cube([10, 0.5, 1.5], center = true);
+    }
+    
     union() {        
         difference() {
             // base block
@@ -43,12 +74,12 @@ module load_cell_holder()
                 rounded_slab(holder_width, holder_width, holder_height, holder_radius);
             
             // load cell body
-            translate([0, 0, 2.8 + epsilon])
-                rounded_slab(cell_width, cell_width, cell_height, cell_radius);
+            translate([0, 0, holder_height - cell_height])
+                rounded_slab(cell_width, cell_width, holder_height, cell_radius);
             
             // load cell travel
-            translate([0, 0, -epsilon])
-                rounded_slab(travel_width, travel_width, holder_height - cell_height + 3 * epsilon, travel_radius);
+            translate([0, 0, -holder_height - cell_height + epsilon])
+                rounded_slab(travel_width, travel_width, 2 * holder_height + epsilon, travel_radius);
             
             // cable channel
             translate([21.5 + epsilon, 0, holder_height / 2])
@@ -56,26 +87,12 @@ module load_cell_holder()
             
             // clamps
             translate([0, -cell_width / 2 - 1, holder_height - cell_height / 2])
-                cube([8, 2 + epsilon, cell_height + epsilon], center = true);
+                cube([12, 2 + epsilon, cell_height + epsilon], center = true);
             translate([0, cell_width / 2 + 1, holder_height - cell_height / 2])
-                cube([8, 2 + epsilon, cell_height + epsilon], center = true);
+                cube([12, 2 + epsilon, cell_height + epsilon], center = true);
         };
-        translate([0, -cell_width / 2 - 0.5, holder_height - cell_height / 2])
-            cube([6, 1, cell_height + epsilon], center = true);
-        translate([0, cell_width / 2 + 0.5, holder_height - cell_height / 2])
-            cube([6, 1, cell_height + epsilon], center = true);
-        translate([0, -cell_width / 2 - 0.5, holder_height + 0.81])
-            rotate([20, 0, 0])
-                cube([6, 1.7, 2], center = true);
-        translate([0, cell_width / 2 + 0.5, holder_height + 0.81])
-            rotate([-20, 0, 0])
-                cube([6, 1.7, 2], center = true);
-        translate([0, -cell_width / 2 - 1, holder_height -2])
-            rotate([-30, 0, 0])
-                cube([6, 0.5, 2], center = true);
-        translate([0, +cell_width / 2 + 1, holder_height -2])
-            rotate([30, 0, 0])
-                cube([6, 0.5, 2], center = true);
+        clamp();
+        mirror([0, -1, 0]) clamp();
     }
 }
 
