@@ -11,9 +11,9 @@ module sole_front(thickness, length, width)
     r_left = 200;
     x_left = -5;    
     
-    cell_1 = [-23,  24];
-    cell_2 = [-23, -31];
-    cell_3 = [ 23,   0];
+    cell_1 = [-24,  25];
+    cell_2 = [-24, -32];
+    cell_3 = [ 24,   0];
     
     module holder_hole(pt) {
         translate([pt[0], pt[1], -10])
@@ -56,13 +56,29 @@ module sole_front(thickness, length, width)
         difference() {
             rounded_slab(28, 11, 5, 3);
             translate([0,0,-1])
-            rounded_slab(20, 5, 7, 2);
+            rounded_slab(21, 5, 7, 2);
         }
     }
     translate([x_left, -width/2, 0]) strap(r_left,  11.3, 0);
     translate([x_left, -width/2, 0]) strap(r_left,  -8.3, 0);
     translate([x_right, width/2, 0]) strap(-r_right,  -5, 0);
     translate([x_right, width/2, 0]) strap(-r_right,   20, 0);
+    
+    translate([length/2+1,25,0])
+        rotate([0,0,90])
+            difference() {
+                rounded_slab(28, 11, 5, 3);
+                translate([0,0,-1])
+                rounded_slab(21, 5, 7, 2);
+            }
+            
+    translate([length/2+1,-25,0])
+        rotate([0,0,90])
+            difference() {
+                rounded_slab(28, 11, 5, 3);
+                translate([0,0,-1])
+                rounded_slab(21, 5, 7, 2);
+            }
 }
 
 module sole_back()

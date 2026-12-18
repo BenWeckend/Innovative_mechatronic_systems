@@ -45,7 +45,7 @@ module load_cell_holder()
     
     holder_width = 44;
     holder_height = 5;
-    cell_width = 34;
+    cell_width = 33.96;    // 34
     cell_height = 2.2;
     cell_rim = 3;
     cell_radius = 9.5;
@@ -55,16 +55,21 @@ module load_cell_holder()
     travel_radius = cell_radius + (travel_width - cell_width) / 2;
     
     module clamp() {
-        translate([0, cell_width / 2 + 0.5, holder_height - cell_height / 2])
-            cube([10, 0.9, cell_height + epsilon], center = true);
+        // vertical
+        translate([0, cell_width / 2 + 0.5, holder_height / 2 + 0.5])
+            cube([10, 0.8, holder_height - 1 + epsilon], center = true);
+        
+        // top
         translate([0, cell_width / 2 + 0.52, holder_height + 0.82])
             rotate([-20, 0, 0]) {
-                cube([10, 1.54, 2], center = true);
-                translate([0,-0.9,-1]) prism(10, 0.3, 2);
+                cube([10, 1.56, 2], center = true);
+                //translate([0,-0.9,-1]) prism(10, 0.3, 2);
             }
-        translate([0, +cell_width / 2 + 1, holder_height -2.1])
+        
+        // brace
+        translate([0, cell_width / 2 + 1, 1.2])
             rotate([30, 0, 0])
-                cube([10, 0.5, 1.5], center = true);
+                cube([10, 0.5, 1.3], center = true);
     }
     
     union() {        
@@ -86,10 +91,10 @@ module load_cell_holder()
                 cube([1, 3, holder_height + epsilon], center = true);
             
             // clamps
-            translate([0, -cell_width / 2 - 1, holder_height - cell_height / 2])
-                cube([12, 2 + epsilon, cell_height + epsilon], center = true);
-            translate([0, cell_width / 2 + 1, holder_height - cell_height / 2])
-                cube([12, 2 + epsilon, cell_height + epsilon], center = true);
+            translate([0, -cell_width / 2 - 0.5, holder_height / 2 + 0.5])
+                cube([12, 2.4 + epsilon, holder_height - 1 + epsilon], center = true);
+            translate([0, cell_width / 2 + 0.5, holder_height / 2 + 0.5])
+                cube([12, 2.4 + epsilon, holder_height - 1 + epsilon], center = true);
         };
         clamp();
         mirror([0, -1, 0]) clamp();
