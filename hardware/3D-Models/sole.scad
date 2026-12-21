@@ -166,12 +166,10 @@ module strap_adapter()
             strap(5, 21, 5, 3);    
 }
 
-translate([-30,0,0]) 
-    sole_front(5, 95, 117);
-translate([ 80,2,0]) 
-    sole_back(5, 86, 94);
+mirror([0,-1,0]) {
+    translate([-30,0,0]) sole_front(5, 95, 117);
+    translate([ 80,2,0]) sole_back(5, 86, 94);
 
-translate([95,-76,0]) rotate([0,0,-90])
-    strap_adapter();
-translate([80,64,0]) rotate([0,0,180])
-    strap_adapter();
+    translate([95,-76,0]) rotate([0,0,-90]) strap_adapter();
+    translate([80, 64,0]) rotate([0,0,180]) strap_adapter();
+}
