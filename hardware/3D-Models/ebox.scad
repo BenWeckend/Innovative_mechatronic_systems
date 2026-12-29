@@ -12,10 +12,14 @@ module xyccube(x, y, z)
 
 
 width = 50;
-length = 80;
+length = 92;
 height = 20;
 wall = 1;
 strap = 22;
+strap_gap = length/2 - strap/2 - wall - 1;
+nano_height = 13;
+nano_x = 22.7;
+hole_x = -2.1;
 
 module strap_clip()
 {
@@ -44,50 +48,69 @@ module strap_clip()
 
 module nano()
 {
+    // body
     buffer = 0.5;
-    xyccube(43.2 + buffer, 18.4 + buffer, 2+eps);
-    translate([2.6, 0, -1])
-        xyccube(38, 13, 1);
-    translate([2.6, 0,  2])
-        xyccube(38, 13, 1);
+    xyccube(44 + buffer, 18 + buffer, 2+eps);
+    translate([3, 0, -1.3+eps])
+        xyccube(38+buffer, 13, 1.3);
+    translate([3, 0,  2])
+        xyccube(38+buffer, 13, 1);
     
-    translate([20, 0, 2])
+    // usb c
+    translate([21, 0, 2])
         xyccube(10,7,4);
-    translate([15, 3.5,4])
+    translate([16, 3.5,4])
         rotate([0,90,0])
             cylinder(h=10, r=2);
-    translate([15,-3.5,4])
+    translate([16,-3.5,4])
         rotate([0,90,0])
             cylinder(h=10, r=2);
 }
 
 module box()
 {
+    // outer wall
     difference()
     {
         xyccube(length, width, height);
         translate([0,0,wall + eps])
             xyccube(length - 2*wall, width - 2*wall, height - wall);
-        translate([16,0,height/2])
-            nano();    
+        translate([nano_x,0,nano_height])
+            nano();
+        
+        // load cell cable openings
+        translate([ strap_gap, width/2-wall/2, wall])
+            xyccube(10, wall + 2*eps, height-wall+eps);
+        translate([-strap_gap, width/2-wall/2, wall])
+            xyccube(10, wall + 2*eps, height-wall+eps);
     }
     
+    // nano
     difference()
     {
         union()
         {
-            translate([-4, 0, wall])
-                xyccube(6, 22, 11);
-            translate([37-eps, 9, wall])
-                xyccube(6, 4, 11);
-            translate([37-eps,-9, wall])
-                xyccube(6, 4, 11);
+            translate([nano_x-20, 0, nano_height-3])
+                xyccube(6, width, 5);
+            translate([nano_x+20+eps, 0, nano_height-3])
+                xyccube(6, width, 5);
         }
-        translate([16,0,height/2])
+        translate([nano_x,0,nano_height])
             nano();
-    }    
+    }
     
-    strap_gap = length/2 - strap/2 - wall - 1;
+    // screw
+    translate([hole_x,0,0])
+    difference()
+    {
+        cylinder(h=height, r=2.5);
+        translate([0,0,height-5+eps])
+            cylinder(h=5, r=1.6);
+        translate([0,0,wall])
+            cylinder(h=height, r=1.1);
+    }
+    
+    // straps
     translate([ strap_gap, 0, 0])
         strap_clip();
     translate([-strap_gap, 0, 0])
@@ -96,18 +119,52 @@ module box()
 
 module cover()
 {
+    buffer = 0.4;
     translate([0,0,height])
-    group() 
     {        
-        xyccube(length, width, wall);
+        difference()
+        {
+            xyccube(length, width, wall);
+            translate([hole_x,0,-eps])
+                cylinder(h=wall+2*eps, r=1.1);
+        }
         translate([0,0,-wall])
             difference()
             {
-                xyccube(length - 2*wall, width - 2*wall, wall);
-                xyccube(length - 4*wall, width - 4*wall, wall);
+                xyccube(length - 2*wall-buffer, width - 2*wall-buffer, wall);
+                translate([0,0,-eps])
+                xyccube(length - 4*wall, width - 4*wall, wall+2*eps);
             }
     }
+    
+    // nano clamp
+    translate([nano_x-19, 0, nano_height+2])
+        xyccube(4, 9, height - nano_height - 2);
+    translate([nano_x+20,  9, nano_height+2])
+        xyccube(4, 3, height - nano_height - 2);
+    translate([nano_x+20, -9, nano_height+2])
+        xyccube(4, 3, height - nano_height - 2);
+    
+    // load cell cable openings
+    translate([ strap_gap, width/2-wall/2, wall+3])
+        xyccube(10-buffer, wall + 2*eps, height-wall+eps-3);
+    translate([-strap_gap, width/2-wall/2, wall+3])
+        xyccube(10-buffer, wall + 2*eps, height-wall+eps-3);
 }
 
-!box();
+//nano();
+//box();
 cover();
+
+// cutaway view
+/*
+difference() {
+    group() {                
+        box();
+        translate([0,0,0]) cover();
+        translate([nano_x,0,nano_height]) nano();
+    }
+    translate([-50,0,-10])
+    cube([100, 50, 50]);
+}
+*/
